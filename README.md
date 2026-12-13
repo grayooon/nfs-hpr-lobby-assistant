@@ -1,125 +1,58 @@
 # NFS Hot Pursuit Remastered Lobby Assistant
 
-This is a utility tool based on Python and Computer Vision, designed specifically for *Need for Speed: Hot Pursuit Remastered*. The code is heavily commented, making it an excellent reference for script kiddies or beginners looking to get started with Python and Computer Vision.
+[简体中文](README_CN.md) · [V3.0 release](https://github.com/grayooon/nfs-hpr-lobby-assistant/releases/tag/V3.0)
 
-**⚠️ Disclaimer: This script is solely for assisting with "auto-matchmaking" and "menu car selection". It does NOT contain any cheating features such as auto-driving, aimbot, or memory modification. It is intended only to help players save time on repetitive menu operations. Any infringing content will be removed immediately upon notice.**
+A Windows helper for *Need for Speed: Hot Pursuit Remastered*. It uses the OBS Virtual Camera and OpenCV to recognize lobby screens, navigate matchmaking menus, and select cars. V3.0 also includes an automatic throttle mode; it does not steer the car or modify game memory. Use automation only where it is permitted.
 
-## ✨ Key Features
+## Install and run V3.0
 
-* **Visual Recognition**: Uses OpenCV grayscale matching technology to accurately identify UI states, ignoring day/night lighting changes in the game.
-* **OBS Compatibility**: Captures footage via OBS Virtual Camera, perfectly supporting the game's "Exclusive Fullscreen" mode (solving the black screen issue with standard screenshots).
-* **Auto-Reconnect**: Automatically detects network disconnections or matchmaking failures and searches for a new lobby.
-* **Custom Car Selection**: Configurable logic allowing you to set custom key press counts for each car class.
-* **Smart Anti-Interference**:
-    * **Manual Takeover**: During auto-selection, if you press the `Left` or `Right` arrow keys, the script immediately stops and hands control back to you.
-    * **Anti-Mistouch Sleep**: After confirming a car, the script automatically enters a 40-second Deep Sleep (visual detection off) to prevent accidental inputs during game transitions.
-* **Resource Efficiency**: Offers "Run Mode", "Sleep Mode", and "Deep Sleep Mode" with extremely low CPU/GPU usage.
+You need Windows, Python 3.10 or newer, and OBS Studio.
 
-## 🛠️ Requirements
+1. Download and extract the [V3.0 source ZIP](https://github.com/grayooon/nfs-hpr-lobby-assistant/archive/refs/tags/V3.0.zip) for its `assets/` folder.
+2. Download the standalone [`v3.0.py` release attachment](https://github.com/grayooon/nfs-hpr-lobby-assistant/releases/download/V3.0/v3.0.py) and place it **next to** `assets/`, not inside it. The source ZIP does not include `v3.0.py`; the scripts already in the ZIP are older versions.
 
-1.  **Python 3.10+**
-2.  **OBS Studio** (Required for Virtual Camera)
-3.  Game Resolution: **1920x1080** or **2560x1440** (Other resolutions have not been tested).
+   ```text
+   nfs-hpr-lobby-assistant-3.0/
+   ├── v3.0.py
+   └── assets/
+       ├── main_page.png
+       ├── select_car.png
+       └── … (16 PNG templates total)
+   ```
 
-## 📂 Directory Structure
+3. Open PowerShell or Command Prompt in that folder and install OpenCV:
 
-Please ensure your folder structure looks like this before running:
+   ```powershell
+   python -m pip install opencv-python
+   ```
 
-```
-nfs-autopilot/
-│
-├── assets/                 <-- [Required] Game UI screenshots (.png)
-│   ├── main_page.png
-│   ├── online_main_page.png
-│   ├── policecar_a.png
-│   └── ... (approx. 16 images)
-│
-├── nfs_bot.py              <-- Core script
-├── requirements.txt        <-- Dependencies
-└── README.md               <-- Documentation
-```
+   OpenCV is the only direct third-party Python dependency for V3.0. `requirements.txt` is for older scripts; V3.0 does not require `pydirectinput` or `keyboard`.
 
-## 🚀 Installation
-Download this project: Click Code -> Download ZIP in the top right corner and unzip it locally.
+4. Add the game capture source in OBS and start **Virtual Camera**. From the same terminal, run:
 
-Install Dependencies: Open a terminal (CMD or PowerShell) in the unzipped directory and run:
+   ```powershell
+   python v3.0.py
+   ```
 
-```
-pip install -r requirements.txt
-```
-Prepare Assets:
+   The console should show `NFS 自动参赛脚本 v3.0` and report 16 of 16 templates loaded. Open the game's main menu and press `7` to start.
 
-The script relies on game screenshots located in the assets folder.
+## Controls
 
-Note: Please ensure the assets folder contains the corresponding game UI screenshots, and filenames match those defined in the code.
+| Key | Action |
+| --- | --- |
+| `7` | Start lobby detection and menu automation |
+| `9` or `5` | Enter sleep mode with automatic throttle |
+| `0` | Suspend automation without exiting the script |
+| `Ctrl+C` in the terminal | Exit the script |
 
-## 📝 Custom Car Configuration
-You can open nfs_bot.py and modify the car selection logic in the CAR_SELECTION_CONFIG section at the top.
+The script starts suspended. During automatic car selection, use the left/right arrow keys to take over and confirm your selection manually. After a normal ready confirmation, the script waits 40 seconds before entering automatic throttle mode. Exit the script before switching to another app if you want to ensure it can no longer send keyboard input.
 
-Number meaning: Represents how many times the script automatically presses the "Right Arrow" key for that category.
+## Configuration and troubleshooting
 
-0: Represents pressing no arrow keys and directly selecting the first car with Space.
+- **Car selection:** Edit `CAR_CLICKS` near the top of `v3.0.py`. Under `POLICE` or `RACER`, each number is how many times to press Right for that class before confirming. `0` selects the first car.
+- **Wrong script or missing templates:** Check the V3.0 startup banner and put the original `assets/` folder beside the downloaded script. Keep the PNG names unchanged.
+- **Camera opens but menus are not recognized:** Check that OBS Virtual Camera is outputting the scene with the game, not a different scene or source. If it is opening the wrong camera, check `CAMERA_ID` (default `0`). The script requests a 1920 × 1080 camera feed; this does not guarantee that every OBS or game layout matches the templates.
 
+## License
 
-# Car Selection Configuration
-```
-CAR_SELECTION_CONFIG = {
-    "POLICE": {
-        "a": 7,  # Police Class A (Special Response Unit): Vehicle at 7 right clicks
-        "b": 6,  # Police Class B (Traffic Police Unit): Vehicle at 6 right clicks
-        "c": 10,
-        "d": 1,
-        "e": 0
-    },
-    "RACER": {
-        "a": 7,  # Racer Class A (Exotic): Vehicle at 7 right clicks
-        "b": 5,  # Racer Class B (Dream): Vehicle at 5 right clicks
-        "c": 16,
-        "d": 12,
-        "e": 1
-    }
-}
-```
-## 🕹️ Script Usage & Logic
-* **Preparation:**
-
-Start OBS, add the game source, and enable "Virtual Camera".
-
-Ensure your network connection is stable.
-
-Run the script: python nfs_bot.py.
-
-* **Startup:**
-
-Navigate the game to the Main Page.
-
-Press the number key 7 to activate the script.
-
-* **Operational Logic:**
-
-Auto-Join: Upon recognizing the main page, the script automatically navigates to "Multiplayer Mode".
-
-Auto-Retry: If joining fails due to network issues and returns to the multiplayer main menu, the script detects the state and retries automatically.
-
-Auto-Select Car: Once in a lobby, the script selects your default vehicle based on the pre-configured settings (see above).
-
-Random Paint: After selecting a car, the script automatically picks a random paint color and confirms.
-
-* **Advanced Modification:**
-
-The code follows a modular design. If you wish to select a specific custom paint instead of a random one, please modify the sequence_color_confirm_random function logic in the code yourself.
-
-## ⌨️ Controls
-7: Run Mode
-
-9: Sleep Mode
-
-0: Deep Sleep
-
-V: Toggle Debug Window
-
-## 📄 License
-MIT License.
-
-## Note
-If this project helps you, please leave a Star :)
+[MIT](LICENSE)
